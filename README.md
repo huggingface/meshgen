@@ -80,7 +80,7 @@ Run Anthropic models (i.e. Claude) with the Anthropic API.
 2. Go to [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys) and create a new key
 3. Select `Anthropic` in the `Provider` dropdown
 4. Enter your `Anthropic` key in the `API Key` field
-5. Optionally, change the `Model ID` to the model you want to use (e.g. `claude-3-5-sonnet-latest`)
+5. Optionally, change the `Model ID` to the model you want to use (e.g. `claude-sonnet-4-6`)
 
 #### OpenAI
 
