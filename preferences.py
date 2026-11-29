@@ -118,7 +118,7 @@ class MeshGenPreferences(bpy.types.AddonPreferences):
         "anthropic_model_id": bpy.props.StringProperty(
             name="Model ID",
             description="ID of the model to use",
-            default="claude-3-5-sonnet-latest",
+            default="claude-sonnet-4-6",
             update=reset_backend,
         ),
         "anthropic_api_key": bpy.props.StringProperty(
