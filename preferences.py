@@ -183,6 +183,17 @@ class MeshGenPreferences(bpy.types.AddonPreferences):
             default="awesomemcp",
             subtype="PASSWORD",
         ),
+        "enable_meshy": bpy.props.BoolProperty(
+            name="Enable Meshy",
+            description="Enable Meshy for mesh generation",
+            default=False,
+            update=reset_backend,
+        ),
+        "meshy_api_key": bpy.props.StringProperty(
+            name="API key",
+            description="Meshy API key",
+            subtype="PASSWORD",
+        ),
     }
 
     def draw(self, context):
@@ -352,6 +363,13 @@ class MeshGenPreferences(bpy.types.AddonPreferences):
             hyper3d_box.prop(self, "enable_hyper3d")
             if self.enable_hyper3d:
                 hyper3d_box.prop(self, "hyper3d_api_key")
+
+            meshy_box = plugin_box.box()
+            meshy_box.label(text="Meshy", icon="PACKAGE")
+            meshy_box.label(text="Use the Meshy API for text-to-3D mesh generation.")
+            meshy_box.prop(self, "enable_meshy")
+            if self.enable_meshy:
+                meshy_box.prop(self, "meshy_api_key")
 
 
 def register():
