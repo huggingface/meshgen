@@ -95,5 +95,5 @@ wheels = [
 ]
 
 [permissions]
-network = "Download required models"
+network = "Download models and use optional online generation services"
 files = "Install required models"

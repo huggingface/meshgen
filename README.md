@@ -12,6 +12,7 @@ Use AI Agents to control Blender with natural language.
     -   Remote inference with [Hugging Face](#hugging-face), [Anthropic](#anthropic), or [OpenAI](#openai)
 -   Optional [LLaMA-Mesh](#llama-mesh) integration for local mesh understanding and generation
 -   Optional [Hyper3D](#hyper3d) integration for high-fidelity 3D mesh generation
+-   Optional [Meshy](#meshy) integration for text-to-3D mesh generation
 
 ## Installation
 
@@ -122,6 +123,16 @@ To enable:
 2. Enter your Hyper3D API key in the `API Key` field (free use is currently provided with the `awesomemcp` key)
 
 This may take several minutes per mesh.
+
+### Meshy
+
+Use [Meshy](https://www.meshy.ai/) to generate an untextured mesh from a text prompt and import it directly into Blender.
+
+1. Check `Enable Meshy` under `Integrations`.
+2. Enter your [Meshy API key](https://www.meshy.ai/settings/api-keys) in the `API key` field and make sure Blender's `Allow Online Access` preference is enabled.
+3. In the MeshGen panel, submit a prompt such as `Use Meshy to generate a ceramic teapot`.
+
+This is optional and works with your existing MeshGen backend. Object descriptions are sent to Meshy, and each generation uses [Meshy API credits](https://docs.meshy.ai/api/pricing). MeshGen uses Meshy's `latest` Text to 3D geometry model so it can use the current model without an add-on update.
 
 ## Usage
 

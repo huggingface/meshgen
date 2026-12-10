@@ -2,11 +2,15 @@ import queue
 import threading
 import traceback
 import uuid
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, List, Optional
 
 import bpy
 import mathutils
 from smolagents import FinalAnswerTool, PythonInterpreterTool, Tool
+
+from .meshy import generate_glb
 
 
 class ToolManager:
@@ -47,6 +51,9 @@ class ToolManager:
 
         if prefs.enable_hyper3d:
             self._tools += [Hyper3dGenerateObjectTool()]
+
+        if prefs.enable_meshy:
+            self._tools += [MeshyGenerateObjectTool()]
 
     @property
     def tools(self):
@@ -1348,3 +1355,68 @@ class Hyper3dGenerateObjectTool(BlenderTool):
             )
         except Exception as e:
             return f"Error in hyper3d_generate_object: {str(e)}"
+
+
+def meshy_get_api_key(context: Any):
+    prefs = context.preferences.addons[__package__].preferences
+    if not bpy.app.online_access:
+        return {"status": "error", "data": "Allow Online Access in Blender preferences."}
+    if not prefs.meshy_api_key.strip():
+        return {"status": "error", "data": "Set a Meshy API key in Add-on Preferences."}
+    return {"status": "success", "data": {"api_key": prefs.meshy_api_key.strip()}}
+
+
+def meshy_import_glb(context: Any, filepath: str, mesh_name: str):
+    try:
+        existing_objects = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=filepath)
+        meshes = [
+            obj
+            for obj in bpy.data.objects
+            if obj not in existing_objects and obj.type == "MESH"
+        ]
+        if not meshes:
+            return {"status": "error", "data": "No mesh objects were imported."}
+        if mesh_name:
+            for mesh in meshes:
+                mesh.name = mesh_name
+        return {
+            "status": "success",
+            "data": {"objects": [mesh.name for mesh in meshes]},
+        }
+    except Exception as e:
+        return {"status": "error", "data": str(e)}
+
+
+class MeshyGenerateObjectTool(BlenderTool):
+    name = "meshy_generate_object"
+    description = """
+    Generate an untextured 3D asset from a description using Meshy and import it into Blender.
+    Use this tool for a single object, not an entire scene. Each call uses Meshy API credits.
+    """
+    inputs = {
+        "object_description": {
+            "type": "string",
+            "description": "A description of the object to generate (up to 800 characters)",
+        },
+        "mesh_name": {
+            "type": "string",
+            "description": "Name of the mesh to generate",
+        },
+    }
+    output_type = "object"
+
+    def forward(self, object_description: str, mesh_name: str):
+        try:
+            credentials = self.run_main_thread_func(meshy_get_api_key)
+            if isinstance(credentials, str):
+                return credentials
+
+            with TemporaryDirectory() as directory:
+                filepath = str(Path(directory) / "model.glb")
+                generate_glb(credentials["api_key"], object_description, filepath)
+                return self.run_main_thread_func(
+                    meshy_import_glb, {"filepath": filepath, "mesh_name": mesh_name}
+                )
+        except Exception as e:
+            return f"Error in meshy_generate_object: {str(e)}"
